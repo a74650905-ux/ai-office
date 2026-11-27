@@ -242,7 +242,7 @@ p { margin: 0; }
   line-height: 1.15;
 }
 .zone.tag-center .zone-tag { left: 50%; transform: translateX(-50%); }
-.zone.tag-right .zone-tag { left: auto; right: 2px; }
+.zone.tag-right .zone-tag { left: auto; right: 3px; top: auto; bottom: 4px; }
 
 .agent {
   position: absolute;

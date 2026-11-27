@@ -45,7 +45,7 @@ const ZONES: Zone[] = [
   {
     id: 'lounge', room: 'lounge', icon: '☕', name: '핫딜 & 수다 라운지',
     box: { l: 65, t: 38, w: 31, h: 44 },
-    area: { x1: 68, y1: 46, x2: 93, y2: 77 },
+    area: { x1: 68, y1: 47, x2: 93, y2: 71 },
     tag: 'right',
   },
 ]
