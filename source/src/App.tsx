@@ -195,7 +195,7 @@ function OfficeMap({
         if (!p) return null
         const bubble = say?.id === agent.id
         const bubbleSide = p.x < 28 ? 'bl' : p.x > 68 ? 'br' : ''
-        const bubbleTop = p.y < 22 ? 'bt' : ''
+        const bubbleTop = p.y < 30 ? 'bt' : ''
         return (
           <button
             key={agent.id}
@@ -316,7 +316,6 @@ function MapTab({
           <button key={agent.id} type="button" className="mchip" onClick={() => onAgent(agent)} role="listitem">
             <span className={`mf ${KIND[agent.id] ?? ''}`} aria-hidden="true">{agent.emoji}</span>
             <span>{agent.name}</span>
-            <StateDot s={agent.status === '작업 중' ? 'doing' : agent.status === '완료' ? 'done' : 'wait'} />
           </button>
         ))}
       </div>

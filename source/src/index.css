@@ -310,7 +310,7 @@ p { margin: 0; }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 
 .team {
-  display: flex; flex-wrap: wrap; gap: 6px;
+  display: flex; flex-wrap: wrap; gap: 5px;
   padding: 2px 2px 0;
   margin: 8px 0 0;
 }
@@ -320,8 +320,8 @@ p { margin: 0; }
   background: #fff;
   border: 1px solid #f1e3cf;
   border-radius: 999px;
-  padding: 4px 9px 4px 4px;
-  font-size: 10.5px; font-weight: 800; color: #5b4530;
+  padding: 4px 8px 4px 4px;
+  font-size: 10px; font-weight: 800; color: #5b4530;
   box-shadow: 0 2px 5px rgba(122, 86, 40, 0.06);
 }
 .mf { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; background: #fff3df; }
