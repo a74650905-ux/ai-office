@@ -47,7 +47,7 @@ export const FALLBACK_STATUS: OfficeStatus = {
       name: '대회의실',
       state: '가동 중',
       agenda: '홍콩 46~49차 원고 발행 순서 정리 · 포항 데이토나풀빌라 릴스 마감',
-      latest: '어사이드 · 포항 데이토나풀빌라 릴스 작업, 홍콩 46~49차 원고 발행 대기',
+      latest: '포항 데이토나풀빌라 릴스 작업, 홍콩 46~49차 원고 발행 대기',
       members: ['aside'],
     },
     {
@@ -56,7 +56,7 @@ export const FALLBACK_STATUS: OfficeStatus = {
       name: '체리 지휘실',
       state: '가동 중',
       agenda: '오늘 10시 무료 설문 3건(5회) 응모 · 레뷰 출석 12/5 · AI 오피스 v2 배포',
-      latest: '체리 · AI 오피스 영구 배포·업그레이드',
+      latest: 'AI 오피스 영구 배포·업그레이드',
       members: ['cherry', 'muse'],
     },
     {
@@ -65,7 +65,7 @@ export const FALLBACK_STATUS: OfficeStatus = {
       name: '핫딜 & 수다 라운지',
       state: '가동 중',
       agenda: '더벤티 Npay 50% 할인 카드뉴스·문안 전달 · EBS AI이솦 대기',
-      latest: '핫딜냥 · 더벤티 Npay 50% 할인 카드뉴스·문안 전달 완료',
+      latest: '더벤티 Npay 50% 할인 카드뉴스·문안 전달 완료',
       members: ['hotdeal', 'mango'],
     },
   ],

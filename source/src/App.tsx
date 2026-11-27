@@ -44,8 +44,8 @@ const ZONES: Zone[] = [
   },
   {
     id: 'lounge', room: 'lounge', icon: '☕', name: '핫딜 & 수다 라운지',
-    box: { l: 65.5, t: 40, w: 30.5, h: 40 },
-    area: { x1: 68, y1: 46, x2: 93, y2: 76 },
+    box: { l: 65, t: 38, w: 31, h: 44 },
+    area: { x1: 68, y1: 46, x2: 93, y2: 77 },
     tag: 'right',
   },
 ]
@@ -85,7 +85,7 @@ function pickPositions(agents: Agent[]): Record<string, Pos> {
     for (let attempt = 0; attempt < 14; attempt += 1) {
       candidate = { x: x1 + Math.random() * (x2 - x1), y: y1 + Math.random() * (y2 - y1) }
       const spacious = Object.values(placed).every(
-        (p) => Math.abs(p.x - candidate.x) > 12 || Math.abs(p.y - candidate.y) > 15,
+        (p) => Math.abs(p.x - candidate.x) > 13 || Math.abs(p.y - candidate.y) > 17,
       )
       if (spacious) break
     }
@@ -195,7 +195,7 @@ function OfficeMap({
         if (!p) return null
         const bubble = say?.id === agent.id
         const bubbleSide = p.x < 28 ? 'bl' : p.x > 68 ? 'br' : ''
-        const bubbleTop = p.y < 32 ? 'bt' : ''
+        const bubbleTop = p.y < 22 ? 'bt' : ''
         return (
           <button
             key={agent.id}
@@ -282,7 +282,7 @@ function MapTab({
           <strong>새로 단장한 클레이 오피스</strong>
           <span className="hero-sub">방을 누르면 지시·메모·회의가 이어집니다</span>
         </div>
-        <div className="hero-art" style={{ backgroundImage: `url(${bg === 'day' ? BG.sunset : BG.day})` }} aria-hidden="true" />
+        <div className="hero-art" style={{ backgroundImage: `url(${BG[bg]})` }} aria-hidden="true" />
       </div>
 
       <div className="sec-head">
