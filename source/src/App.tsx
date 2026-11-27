@@ -33,13 +33,13 @@ const ZONES: Zone[] = [
   {
     id: 'meeting', room: 'meeting', icon: '🏛️', name: '대회의실',
     box: { l: 5.5, t: 12, w: 29, h: 65 },
-    area: { x1: 9, y1: 20, x2: 31, y2: 71 },
+    area: { x1: 9, y1: 24, x2: 31, y2: 71 },
     tag: 'left',
   },
   {
     id: 'command', room: 'command', icon: '🩵', name: '체리 지휘실',
-    box: { l: 35.5, t: 8.5, w: 31.5, h: 61 },
-    area: { x1: 38, y1: 18, x2: 65, y2: 65 },
+    box: { l: 35.5, t: 12, w: 31.5, h: 57 },
+    area: { x1: 38, y1: 22, x2: 65, y2: 65 },
     tag: 'center',
   },
   {

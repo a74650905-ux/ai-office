@@ -230,9 +230,9 @@ p { margin: 0; }
 }
 .zone:active { background: rgba(255, 255, 255, 0.2); }
 .zone-tag {
-  position: absolute; top: 5px; left: 5px;
+  position: absolute; top: -19px; left: 5px;
   display: inline-block;
-  background: rgba(255, 252, 246, 0.95);
+  background: rgba(255, 252, 246, 0.97);
   border-radius: 999px;
   padding: 4px 7px;
   font-size: 9px; font-weight: 800; letter-spacing: -0.03em;
@@ -242,7 +242,7 @@ p { margin: 0; }
   line-height: 1.15;
 }
 .zone.tag-center .zone-tag { left: 50%; transform: translateX(-50%); }
-.zone.tag-right .zone-tag { left: auto; right: 3px; top: auto; bottom: 4px; }
+.zone.tag-right .zone-tag { left: auto; right: 3px; top: auto; bottom: -19px; }
 
 .agent {
   position: absolute;
