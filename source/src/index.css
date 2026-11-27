@@ -305,8 +305,12 @@ p { margin: 0; }
 }
 .agent.bl .say { left: -4px; transform: none; }
 .agent.br .say { left: auto; right: -4px; transform: none; }
-.agent.bt .say { bottom: auto; top: calc(100% - 4px); }
-.agent.bt .say::after { display: none; }
+.agent.bt .say { bottom: auto; top: calc(100% + 3px); }
+.agent.bt .say::after {
+  top: -5px; bottom: auto;
+  border-top: 0;
+  border-bottom: 5px solid #fff;
+}
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 
 .team {
