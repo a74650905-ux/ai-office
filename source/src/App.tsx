@@ -200,7 +200,7 @@ function OfficeMap({
           <button
             key={agent.id}
             type="button"
-            className={`agent ${KIND[agent.id] ?? ''} ${bubbleSide} ${bubbleTop}`}
+            className={`agent ${KIND[agent.id] ?? ''} ${bubbleSide} ${bubbleTop} ${bubble ? 'talking' : ''}`}
             style={{ left: `${p.x}%`, top: `${p.y}%` }}
             onClick={() => onAgent(agent)}
             aria-label={`${agent.name} 상태 보기`}

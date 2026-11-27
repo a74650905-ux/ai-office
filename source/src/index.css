@@ -272,6 +272,7 @@ p { margin: 0; }
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
 }
 .agent.cherry .face { background: #ffe3e6; }
+.agent.talking { z-index: 7; }
 .agent.aside .face { background: #e6edfb; }
 .agent.mango .face { background: #ffefc7; }
 .agent.cat .face { background: #e7f3e1; }
