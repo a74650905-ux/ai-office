@@ -1,36 +1,41 @@
-# AI 오피스 배포 기록 (2026-11-27)
+# 승희 AI 오피스 — 배포 기록
 
-## 결과
+## v2 (2026-11-27 저녁) — 3D 클레이 오피스 · 5인 협업 현황판
 - 영구 주소: https://a74650905-ux.github.io/ai-office/
-- 저장소: https://github.com/a74650905-ux/ai-office (public)
-- Pages 설정: Deploy from a branch / main / (root), Enforce HTTPS 켜짐(필수)
-- 첫 배포: 2026-11-27 17:46 KST, 두 번째(파비콘) 17:47 KST
+- 저장소: https://github.com/a74650905-ux/ai-office (public, main 브랜치 루트 배포)
 
-## 왜 이 경로로 했나
-- GitHub App 토큰으로는 저장소 생성 불가(403 createRepository), 계정에 저장소 0개 → 배포 대상 없음.
-- 승희 님 브라우저 프로필의 Google 세션으로 github.com 로그인(기기 인증 코드는 Gmail에서 읽음) → 웹에서 public 저장소 생성.
-- 생성 후 Pickle GitHub App 설치가 해당 저장소에 admin/push 권한을 자동 획득 → git push는 CLI로 처리.
-- Pages 활성화는 App 권한에 Pages가 없어 API 403 → 웹 Settings > Pages에서 켬.
+### 무엇이 바뀌었나
+- 배경: `images` CLI로 만든 3D 클레이 미니어처 사무실(1448×1086 원본 → 1200px JPG).
+  - `office-clay.jpg` (낮) / `office-clay-sunset.jpg` (노을) 2종, 앱에서 전환 가능.
+  - 원본 PNG는 `design/` 에 보관(저장소에는 올리지 않음).
+- 오피스 맵: 배경 위에 점선 구역 3개(🏛️ 대회의실 · 🩵 체리 지휘실 · ☕ 핫딜 & 수다 라운지),
+  캐릭터 5명(체리·어사이드·망고·핫딜냥·뮤즈)이 구역 안에서 부드럽게 이동하고 말풍선 표시.
+  캐릭터/구역을 누르면 상세 바텀시트(현재 작업·할 일·최근 내역)가 열림.
+- `status.json` 실시간 연동: `./status.json?t=Date.now()` fetch → 방 3곳·인원·현재 작업·최근 내역을
+  그대로 렌더링. 실패하면 `src/status.ts`의 내장 기본값으로 폴백(상단 'AI 기본' 배지).
+- 탭: 맵 / 회의실(안건·지시 메모·회의록) / 대시보드(KPI·팀 진행률·루틴 체크) /
+  캘린더(메모) / 로또(추첨·기록) — 회의실 메모·루틴·캘린더·로또는 localStorage 저장.
+- 모바일: 세로 390~430px에서 본문 스크롤 + 하단 고정 탭바, 스크롤 패딩으로 어떤 요소도 가리지 않음.
 
-## 자산 경로 수정
-- 원본 dist: `index.html`이 `/assets/...` 절대경로, CSS 폰트도 `url(/assets/...)` 4건 → 프로젝트 경로에서 404.
-- `./assets/`, `url(./...)` 상대경로로 변경. 원본 `vite.config.ts`에 `base: './'` 추가. `.nojekyll` 추가.
-- 파비콘은 인라인 SVG data URI로 넣어 `/favicon.ico` 404 제거.
-
-## 검증
-- curl: index 200, JS/CSS/폰트 4종 200 (content-type 정상: font/woff2).
-- 브라우저: 제목 "AI 오피스", 한글 폰트 Pretendard/SUIT 로드, 자산 응답 전부 200, 404 없음.
-- 탭 동작: 오피스 맵(캐릭터 이동·말풍선·모달), 대시보드(체크리스트), 캘린더(2026년 11월), 로또(번호 6개 추첨·기록 저장) 모두 확인.
-- 참고: 앱 데이터는 localStorage에만 저장되며 서버가 필요 없음(백엔드 없이 동작).
-
-## 업데이트 방법
+### 빌드·배포 방법
+작업 환경에 node가 기본 설치되어 있지 않아 node 바이너리를 내려받아 사용했다.
 ```bash
-cd /workspace/work/ai-office-deploy
-# 파일 수정 후
+export PATH=/workspace/work/node/node-v20.18.1-linux-x64/bin:$PATH
+cd /workspace/work/ai-office-deploy/source
+npm install                       # rollup 리눅스 바이너리 누락 시 npm i --no-save @rollup/rollup-linux-x64-gnu
+npm run build                     # vite (base: './' 유지)
+cd ..
+rm -rf assets && cp -r source/dist/assets . && cp source/dist/index.html . \
+  && cp source/dist/status.json . && cp source/dist/office-clay*.jpg .
 git add -A && git commit -m "..." && git push origin main
 ```
-푸시 후 1~2분 내 Pages가 자동 재배포됩니다.
+푸시 후 1~2분 내 Pages 자동 재배포.
 
-## 남긴 것
-- Netlify 임시 사이트(soft-licorice-5c0073.netlify.app)는 검증용이었고 미청구 상태라 1시간 뒤 만료됩니다. 영구 주소는 GitHub Pages입니다.
-- 브라우저 프로필에 GitHub 로그인 세션이 유지됩니다(추후 Pages 설정 변경 시 재사용 가능).
+### 협업 현황 갱신
+`status.json`(저장소 루트 = 실제 서빙 파일)만 고쳐 푸시하면 앱이 다음 새로고침 때 반영한다.
+`source/public/status.json`과 `source/src/status.ts`의 기본값도 같은 내용으로 맞춰 둘 것.
+
+### v1 기록 (참고)
+- 2026-11-27 17:46 첫 배포. GitHub App 토큰으로 저장소 생성이 안 돼 승희 님 브라우저의 GitHub 세션으로
+  public 저장소를 만들고, Pages는 웹 Settings에서 켰다(Enforce HTTPS 필수).
+- Netlify 임시 사이트(soft-licorice-5c0073.netlify.app)는 검증용, 미청구 만료.
