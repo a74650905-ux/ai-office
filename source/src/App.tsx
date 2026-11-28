@@ -861,8 +861,8 @@ export default function App() {
             <button type="button" className="iconbtn bell" aria-label="알림" onClick={() => setTab('room')}>
               🔔<i aria-hidden="true" />
             </button>
-            <span className="aipill" title={live ? 'Firebase 실시간 DB 연동 중' : source === 'json' ? 'status.json 표시 중' : '내장 데이터로 표시 중'}>
-              <b>AI</b> {SOURCE_LABEL[source]}
+            <span className="aipill" title={live ? 'Firebase 실시간 DB 연동 중' : source === 'json' ? 'status.json 표시 중' : office.dbState === 'connecting' ? '실시간 DB에 연결하는 중' : '내장 데이터로 표시 중'}>
+              <b>AI</b> {source === 'builtin' && office.dbState === 'connecting' ? '연결 중' : SOURCE_LABEL[source]}
             </span>
             <button
               type="button"
