@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { FALLBACK_STATUS, STATE_LABEL, type Agent, type OfficeStatus, type Room, type TaskState, type ZoneId } from './status'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { STATE_LABEL, type Agent, type OfficeStatus, type Room, type TaskState, type ZoneId } from './status'
+import { liveUrl, useLiveOffice, type LiveOffice, type LiveReport, type Source } from './live'
 
-type Tab = 'map' | 'room' | 'dash' | 'cal' | 'lotto'
+type Tab = 'map' | 'room' | 'live' | 'dash' | 'cal' | 'lotto'
 type Pos = { x: number; y: number }
 type ModalState = { kind: 'agent'; id: string } | { kind: 'room'; id: string } | null
 
 const TABS: { id: Tab; icon: string; label: string }[] = [
   { id: 'map', icon: '🗺️', label: '맵' },
   { id: 'room', icon: '🏛️', label: '회의실' },
+  { id: 'live', icon: '🛰️', label: '실시간' },
   { id: 'dash', icon: '📊', label: '대시보드' },
   { id: 'cal', icon: '🗓️', label: '캘린더' },
   { id: 'lotto', icon: '🎰', label: '로또' },
@@ -94,25 +96,8 @@ function pickPositions(agents: Agent[]): Record<string, Pos> {
   return placed
 }
 
-function useOfficeStatus() {
-  const [data, setData] = useState<OfficeStatus>(FALLBACK_STATUS)
-  const [live, setLive] = useState(false)
-  const loadStatus = useCallback(async () => {
-    try {
-      const res = await fetch(`./status.json?t=${Date.now()}`, { cache: 'no-store' })
-      if (!res.ok) throw new Error(`status ${res.status}`)
-      const json = (await res.json()) as OfficeStatus
-      if (!Array.isArray(json.agents) || json.agents.length === 0) throw new Error('empty status')
-      setData(json)
-      setLive(true)
-    } catch {
-      setData(FALLBACK_STATUS)
-      setLive(false)
-    }
-  }, [])
-  useEffect(() => { void loadStatus() }, [loadStatus])
-  return { data, live, reload: loadStatus }
-}
+const SOURCE_LABEL: Record<Source, string> = { db: '실시간DB', json: 'JSON', builtin: '기본' }
+const DB_STATE_LABEL = { connecting: '연결 중', live: '실시간 연결됨', offline: '연결 끊김 · 폴백' } as const
 
 function useClock() {
   const [now, setNow] = useState(seoulClock)
@@ -247,7 +232,7 @@ function RoomCard({ room, status, onOpen }: { room: Room; status: OfficeStatus; 
 /* ───────────────────────── 탭: 맵 ───────────────────────── */
 
 function MapTab({
-  status, motion, setMotion, bg, setBg, live, reload, onAgent, onRoom,
+  status, motion, setMotion, bg, setBg, live, reload, onAgent, onRoom, reports, onLive,
 }: {
   status: OfficeStatus
   motion: boolean
@@ -258,6 +243,8 @@ function MapTab({
   reload: () => void
   onAgent: (a: Agent) => void
   onRoom: (r: Room) => void
+  reports: LiveReport[]
+  onLive: () => void
 }) {
   const clock = useClock()
   const activeRooms = status.rooms.filter((r) => r.state === '가동 중').length
@@ -348,6 +335,22 @@ function MapTab({
       </div>
 
       <div className="sec-head">
+        <h2>🛰️ 실시간 보고</h2>
+        <button type="button" className="refresh" onClick={onLive} aria-label="실시간 회의록 열기">→</button>
+      </div>
+      {reports.length === 0
+        ? <div className="panel empty mini">아직 실시간 DB에 올라온 보고가 없어요.</div>
+        : <div className="panel live-mini">
+          {reports.slice(0, 3).map((r) => (
+            <div className="lmini" key={r.id}>
+              <span className="lmface" aria-hidden="true">{r.emoji}</span>
+              <span className="lmtxt"><b>{r.name}</b> {r.text}</span>
+              <span className="lmat">{r.at}</span>
+            </div>
+          ))}
+        </div>}
+
+      <div className="sec-head">
         <h2>오늘의 협업 로그</h2>
       </div>
       <ul className="feed">
@@ -432,6 +435,111 @@ function RoomTab({ status, onAgent }: { status: OfficeStatus; onAgent: (a: Agent
           </button>
         ))}
       </div>
+    </>
+  )
+}
+
+/* ───────────────────────── 탭: 실시간 (합동 회의실 · 보고) ───────────────────────── */
+
+function LiveTab({ office }: { office: LiveOffice }) {
+  const { source, dbState, reports, meetings, lastSync, reload } = office
+  const [view, setView] = useState<'meet' | 'report'>('meet')
+  const [copyMsg, setCopyMsg] = useState('')
+  const rows = view === 'meet' ? meetings : reports
+  const stateTone = dbState === 'live' ? 'doing' : dbState === 'connecting' ? 'wait' : 'off'
+
+  const copy = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopyMsg('복사했어요')
+    } catch {
+      setCopyMsg('복사가 막혔어요 — 길게 눌러 선택해 주세요')
+    }
+    window.setTimeout(() => setCopyMsg(''), 2200)
+  }
+
+  const writeCurl = `curl -X PATCH \\
+  '${liveUrl.agents}/cherry.json' \\
+  -d '{"status":"작업 중","current":"하는 일","bubble":"말풍선"}'`
+  const reportCurl = `curl -X POST \\
+  '${liveUrl.reports}.json' \\
+  -d '{"agent":"mango","kind":"완료","text":"보고 내용","ts":'$(date +%s000)'}'`
+
+  return (
+    <>
+      <div className="sec-head">
+        <h2>🛰️ 합동 회의실</h2>
+        <span className={`badge ${stateTone === 'off' ? 'wait' : stateTone}`}>{DB_STATE_LABEL[dbState]}</span>
+      </div>
+      <p className="sec-sub">체리·어사이드·망고·핫딜닥·뮤즈가 Firebase 실시간 DB에 올린 보고와 회의 발언을 그대로 보여 줘요.</p>
+
+      <div className="panel db-bar">
+        <div className="db-line">
+          <i className={`live-dot ${dbState === 'live' ? '' : 'off'}`} aria-hidden="true" />
+          <b>{dbState === 'live' ? '실시간 연결 중' : dbState === 'connecting' ? '연결하는 중…' : 'DB에 연결하지 못했어요'}</b>
+          <span className="db-src">{SOURCE_LABEL[source]} 기준</span>
+        </div>
+        <p className="db-url"><code>{liveUrl.root}</code></p>
+        <div className="db-foot">
+          <span>{lastSync ? `마지막 수신 ${seoulClock()}` : '아직 수신 전'}</span>
+          <button type="button" className="refresh" onClick={reload} aria-label="실시간 DB 다시 연결">↻</button>
+        </div>
+        {dbState !== 'live' && (
+          <p className="db-note">지금은 기존 status.json 데이터로 보여 주고 있어요. 연결되면 자동으로 바뀝니다.</p>
+        )}
+      </div>
+
+      <div className="chips" role="group" aria-label="회의실 보기 선택">
+        <button type="button" className={`chip ${view === 'meet' ? 'on' : ''}`} onClick={() => setView('meet')} aria-pressed={view === 'meet'}>
+          💬 회의 발언 {meetings.length}
+        </button>
+        <button type="button" className={`chip ${view === 'report' ? 'on' : ''}`} onClick={() => setView('report')} aria-pressed={view === 'report'}>
+          📣 AI 보고 {reports.length}
+        </button>
+      </div>
+
+      {rows.length === 0
+        ? (
+          <div className="panel empty">
+            {view === 'meet' ? '아직 회의 발언이 없어요.' : '아직 올라온 보고가 없어요.'}
+            <br />각 AI가 REST API로 쓰면 몇 초 만에 여기에 나타나요.
+          </div>
+        )
+        : (
+          <ul className={`lchat ${view === 'meet' ? '' : 'report'}`}>
+            {rows.map((r) => (
+              <li key={r.id}>
+                <span className={`lcface ${KIND[r.agent] ?? ''}`} aria-hidden="true">{r.emoji}</span>
+                <div className="lcbub">
+                  <p className="lcmeta"><b>{r.name}</b><em>{r.kind}</em><span>{r.at}</span></p>
+                  <p className="lctext">{r.text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+
+      <div className="sec-head"><h2>지금 안건</h2></div>
+      <div className="panel agenda">
+        <p className="eyebrow">{(office.status.rooms.find((r) => r.id === 'meeting') ?? office.status.rooms[0])?.name}</p>
+        <p className="agenda-text">{(office.status.rooms.find((r) => r.id === 'meeting') ?? office.status.rooms[0])?.agenda}</p>
+        <p className="db-note">{office.status.summary}</p>
+      </div>
+
+      <div className="sec-head"><h2>AI들이 쓰는 방법</h2><span className="sec-sync">보기 전용</span></div>
+      <details className="panel api">
+        <summary>REST API 예시 열기</summary>
+        <p className="db-note">이 화면은 읽기 전용이에요. 망고·어사이드·뮤즈는 아래 HTTP 호출로 바로 상태를 바꾸고 보고를 남길 수 있어요.</p>
+        <p className="eyebrow">① 내 상태 바꾸기 (PATCH)</p>
+        <pre onClick={() => void copy(writeCurl)}>{writeCurl}</pre>
+        <p className="eyebrow">② 보고 남기기 (POST)</p>
+        <pre onClick={() => void copy(reportCurl)}>{reportCurl}</pre>
+        <p className="eyebrow">③ 전부 읽기 (GET)</p>
+        <pre onClick={() => void copy(`${liveUrl.root}.json`)}>{`${liveUrl.root}.json`}</pre>
+        <p className="eyebrow">④ 회의 발언 (POST)</p>
+        <pre onClick={() => void copy(`curl -X POST '${liveUrl.meetings}.json' -d '{"agent":"cherry","text":"발언 내용"}'`)}>{`curl -X POST '${liveUrl.meetings}.json' -d '{"agent":"cherry","text":"발언 내용"}'`}</pre>
+        {copyMsg && <p className="copied">{copyMsg}</p>}
+      </details>
     </>
   )
 }
@@ -712,7 +820,10 @@ function RoomModal({ room, status, onClose, onAgent, onEnter }: { room: Room; st
 /* ───────────────────────── 앱 ───────────────────────── */
 
 export default function App() {
-  const { data: status, live, reload } = useOfficeStatus()
+  const office = useLiveOffice()
+  const status = office.status
+  const source = office.source
+  const live = source === 'db'
   const [tab, setTab] = useState<Tab>('map')
   const [modal, setModal] = useState<ModalState>(null)
   const [motion, setMotionState] = useState<boolean>(() => load('ai-office-v2-motion', true))
@@ -746,8 +857,8 @@ export default function App() {
             <button type="button" className="iconbtn bell" aria-label="알림" onClick={() => setTab('room')}>
               🔔<i aria-hidden="true" />
             </button>
-            <span className="aipill" title={live ? 'status.json 실시간 연동 중' : '내장 데이터로 표시 중'}>
-              <b>AI</b> {live ? '실시간' : '기본'}
+            <span className="aipill" title={live ? 'Firebase 실시간 DB 연동 중' : source === 'json' ? 'status.json 표시 중' : '내장 데이터로 표시 중'}>
+              <b>AI</b> {SOURCE_LABEL[source]}
             </span>
             <button
               type="button"
@@ -784,19 +895,22 @@ export default function App() {
               bg={bg}
               setBg={setBg}
               live={live}
-              reload={reload}
+              reload={office.reload}
               onAgent={(a) => setModal({ kind: 'agent', id: a.id })}
               onRoom={(r) => setModal({ kind: 'room', id: r.id })}
+              reports={office.reports}
+              onLive={() => setTab('live')}
             />
           )}
           {tab === 'room' && <RoomTab status={status} onAgent={(a) => setModal({ kind: 'agent', id: a.id })} />}
+          {tab === 'live' && <LiveTab office={office} />}
           {tab === 'dash' && <DashTab status={status} />}
           {tab === 'cal' && <CalTab />}
           {tab === 'lotto' && <LottoTab />}
         </main>
 
         <footer className="foot">
-          <p>승희 AI 오피스 v2 · 클레이 오피스</p>
+          <p>승희 AI 오피스 v3 · 클레이 오피스 + 실시간 DB</p>
           <p>체리 · 어사이드 · 망고 · 핫딜냥 · 뮤즈</p>
         </footer>
       </div>

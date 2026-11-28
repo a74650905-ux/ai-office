@@ -129,7 +129,7 @@ p { margin: 0; }
   font-size: 11.5px; font-weight: 800; color: #7d6850;
   transition: background 0.18s, color 0.18s;
 }
-.tab:nth-child(4), .tab:nth-child(5) { grid-column: span 3; }
+.tab:nth-child(n + 4) { grid-column: span 2; }
 .tab .ti { font-size: 17px; line-height: 1.1; }
 .tab[aria-selected="true"] {
   background: linear-gradient(180deg, #ad6733, #9a5627);
@@ -610,7 +610,7 @@ p { margin: 0; }
   height: calc(62px + env(safe-area-inset-bottom, 0px));
   padding-bottom: env(safe-area-inset-bottom, 0px);
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   background: rgba(255, 252, 246, 0.97);
   backdrop-filter: blur(14px) saturate(140%);
   -webkit-backdrop-filter: blur(14px) saturate(140%);
@@ -619,9 +619,10 @@ p { margin: 0; }
 }
 .tabbar button {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  font-size: 9.5px; font-weight: 800; color: #a08c70;
+  font-size: 9px; font-weight: 800; color: #a08c70;
+  letter-spacing: -0.02em;
 }
-.tabbar button span { font-size: 19px; line-height: 1.1; filter: grayscale(0.35); }
+.tabbar button span { font-size: 18px; line-height: 1.1; filter: grayscale(0.35); }
 .tabbar button.on { color: var(--brown); }
 .tabbar button.on span { filter: none; }
 
@@ -707,3 +708,71 @@ p { margin: 0; }
   .agent { transition-duration: 0.01ms; }
   .say, .sheet, .back { animation: none; }
 }
+
+
+/* ── 실시간(합동 회의실·보고) ── */
+.live-dot.off { background: #c98a6a; box-shadow: 0 0 0 3px rgba(201, 138, 106, 0.2); }
+.db-bar { display: flex; flex-direction: column; gap: 8px; }
+.db-line { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--ink-2); }
+.db-line b { font-weight: 800; }
+.db-src { margin-left: auto; font-size: 10px; font-weight: 800; color: #8d775c; background: #fbf3e6; border-radius: 999px; padding: 3px 8px; }
+.db-url { margin: 0; }
+.db-url code, .api pre {
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9.5px; line-height: 1.5;
+  color: #6d5a44;
+  background: #fbf4e8;
+  border: 1px solid #f0e3d0;
+  border-radius: 10px;
+  padding: 8px 9px;
+  word-break: break-all;
+  white-space: pre-wrap;
+}
+.db-foot { display: flex; align-items: center; gap: 8px; font-size: 10.5px; font-weight: 700; color: #8d775c; }
+.db-foot .refresh { margin-left: auto; }
+.db-note { margin: 0; font-size: 10.5px; line-height: 1.5; color: #9a8468; }
+.lchat { display: flex; flex-direction: column; gap: 8px; }
+.lchat li { display: flex; align-items: flex-start; gap: 8px; }
+.lcface {
+  flex: none; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 15px;
+  background: #fff3df; border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(122, 86, 40, 0.14);
+}
+.lcface.cherry { background: #ffe3e6; }
+.lcface.aside { background: #e6edfb; }
+.lcface.mango { background: #ffefc7; }
+.lcface.cat { background: #e7f3e1; }
+.lcface.muse { background: #f0e6fb; }
+.lcbub {
+  flex: 1; min-width: 0;
+  background: var(--card);
+  border: 1px solid #f4ead9;
+  border-radius: 4px 14px 14px 14px;
+  padding: 8px 11px;
+  box-shadow: 0 2px 6px rgba(122, 86, 40, 0.05);
+}
+.lchat.report .lcbub { border-radius: 14px; }
+.lcmeta { display: flex; align-items: baseline; gap: 6px; font-size: 10px; color: #a08c70; }
+.lcmeta b { font-size: 11.5px; color: var(--brown); }
+.lcmeta em {
+  font-style: normal; font-size: 9.5px; font-weight: 800;
+  color: #7d8a4b; background: #f2f6e2; border-radius: 999px; padding: 1px 6px;
+}
+.lcmeta span { margin-left: auto; font-size: 9.5px; font-weight: 700; }
+.lctext { margin-top: 3px; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); word-break: break-word; }
+.live-mini { display: flex; flex-direction: column; gap: 7px; }
+.lmini { display: flex; align-items: flex-start; gap: 7px; font-size: 11.5px; line-height: 1.45; }
+.lmface { flex: none; font-size: 15px; }
+.lmtxt { flex: 1; min-width: 0; color: var(--ink-2); }
+.lmtxt b { font-weight: 800; color: var(--brown); margin-right: 3px; }
+.lmat { flex: none; font-size: 9.5px; font-weight: 700; color: #a08c70; }
+.api summary {
+  cursor: pointer; font-size: 12px; font-weight: 800; color: var(--brown);
+  padding: 2px 0 6px;
+}
+.api .eyebrow { margin-top: 10px; }
+.api pre { margin: 4px 0 0; cursor: copy; }
+.copied { margin-top: 8px; font-size: 10.5px; font-weight: 800; color: #5f8a4f; }
+.badge.wait { background: #fff3e2; color: #a5752f; }
