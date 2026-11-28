@@ -471,12 +471,12 @@ function LiveTab({ office }: { office: LiveOffice }) {
         <h2>🛰️ 합동 회의실</h2>
         <span className={`badge ${stateTone === 'off' ? 'wait' : stateTone}`}>{DB_STATE_LABEL[dbState]}</span>
       </div>
-      <p className="sec-sub">체리·어사이드·망고·핫딜닥·뮤즈가 Firebase 실시간 DB에 올린 보고와 회의 발언을 그대로 보여 줘요.</p>
+      <p className="sec-sub">체리·어사이드·망고·핫딜냥·뮤즈가 Firebase 실시간 DB에 올린 보고와 회의 발언을 그대로 보여 줘요.</p>
 
       <div className="panel db-bar">
         <div className="db-line">
           <i className={`live-dot ${dbState === 'live' ? '' : 'off'}`} aria-hidden="true" />
-          <b>{dbState === 'live' ? '실시간 연결 중' : dbState === 'connecting' ? '연결하는 중…' : 'DB에 연결하지 못했어요'}</b>
+          <b>{dbState === 'live' ? '실시간으로 받고 있어요' : dbState === 'connecting' ? '연결하는 중…' : 'DB에 연결하지 못했어요'}</b>
           <span className="db-src">{SOURCE_LABEL[source]} 기준</span>
         </div>
         <p className="db-url"><code>{liveUrl.root}</code></p>
