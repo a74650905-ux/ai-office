@@ -484,8 +484,12 @@ function LiveTab({ office }: { office: LiveOffice }) {
           <span>{lastSync ? `마지막 수신 ${seoulClock()}` : '아직 수신 전'}</span>
           <button type="button" className="refresh" onClick={reload} aria-label="실시간 DB 다시 연결">↻</button>
         </div>
-        {dbState !== 'live' && (
-          <p className="db-note">지금은 기존 status.json 데이터로 보여 주고 있어요. 연결되면 자동으로 바뀝니다.</p>
+        {source !== 'db' && (
+          <p className="db-note">
+            {dbState === 'live'
+              ? 'DB의 status 형식이 화면 기준과 달라 status.json으로 보여 주고 있어요.'
+              : '지금은 기존 status.json 데이터로 보여 주고 있어요. 연결되면 자동으로 바뀝니다.'}
+          </p>
         )}
       </div>
 

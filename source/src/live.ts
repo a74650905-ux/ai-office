@@ -138,6 +138,50 @@ function validStatus(v: unknown): v is OfficeStatus {
   return Boolean(s && Array.isArray(s.agents) && s.agents.length > 0 && Array.isArray(s.rooms))
 }
 
+const AGENT_ORDER = ['cherry', 'aside', 'mango', 'hotdeal', 'muse']
+
+/**
+ * RTDB는 배열을 숫자 키 객체로 돌려줄 수 있고, AI가 `agents/망고` 처럼 키로 쓰면
+ * 객체가 된다. 둘 다 받아서 화면이 기대하는 배열 모양으로 맞춘다.
+ */
+function toArray<T extends Record<string, unknown>>(raw: unknown, order?: string[]): T[] | null {
+  if (Array.isArray(raw)) return raw as T[]
+  if (!raw || typeof raw !== 'object') return null
+  const rows = Object.entries(raw as Record<string, unknown>)
+    .filter(([, v]) => v && typeof v === 'object')
+    .map(([key, v]) => ({ ...(v as Record<string, unknown>), id: (v as Record<string, unknown>).id ?? key }) as unknown as T)
+  if (order) {
+    const rank = (id: string) => {
+      const i = order.indexOf(id)
+      return i < 0 ? order.length : i
+    }
+    rows.sort((a, b) => rank(String((a as { id?: string }).id)) - rank(String((b as { id?: string }).id)))
+  }
+  return rows
+}
+
+function normalizeStatus(raw: unknown): OfficeStatus | null {
+  if (!raw || typeof raw !== 'object') return null
+  const s = raw as Record<string, unknown>
+  const agents = toArray<OfficeStatus['agents'][number]>(s.agents, AGENT_ORDER)
+  const rooms = toArray<OfficeStatus['rooms'][number]>(s.rooms)
+  if (!agents || agents.length === 0 || !rooms) return null
+  return {
+    updated_at: typeof s.updated_at === 'string' ? s.updated_at : new Date().toISOString(),
+    summary: typeof s.summary === 'string' ? s.summary : '',
+    rooms: rooms.map((r) => ({ ...r, members: Array.isArray(r?.members) ? r.members : [] })),
+    agents: agents.map((a) => ({
+      ...a,
+      status: a?.status ?? '대기',
+      current: a?.current ?? '',
+      bubble: a?.bubble ?? '',
+      greeting: a?.greeting ?? '',
+      tasks: Array.isArray(a?.tasks) ? a.tasks : [],
+      recent: Array.isArray(a?.recent) ? a.recent : [],
+    })),
+  }
+}
+
 export type LiveOffice = {
   status: OfficeStatus
   source: Source
@@ -162,7 +206,7 @@ export function useLiveOffice(): LiveOffice {
       const res = await fetch(`./status.json?t=${Date.now()}`, { cache: 'no-store' })
       if (!res.ok) throw new Error(String(res.status))
       const json = (await res.json()) as OfficeStatus
-      if (!validStatus(json)) throw new Error('empty status')
+      if (!normalizeStatus(json)) throw new Error('empty status')
       setJsonStatus(json)
     } catch {
       setJsonStatus(null)
@@ -206,7 +250,7 @@ export function useLiveOffice(): LiveOffice {
           const path = typeof payload.path === 'string' ? payload.path : '/'
           const segs = segsOf(path)
           setTree((prev) => {
-            const base = prev ?? {}
+            const base = clone(prev ?? {})
             const next = mode === 'put' ? putAt(base, segs, payload.data) : patchAt(base, segs, payload.data)
             return (next ?? {}) as LiveTree
           })
@@ -254,9 +298,9 @@ export function useLiveOffice(): LiveOffice {
     void loadJson()
   }, [loadJson])
 
-  const dbStatus = tree?.status
-  const status = validStatus(dbStatus) ? dbStatus : jsonStatus ?? FALLBACK_STATUS
-  const source: Source = validStatus(dbStatus) ? 'db' : jsonStatus ? 'json' : 'builtin'
+  const dbStatus = normalizeStatus(tree?.status)
+  const status = dbStatus ?? jsonStatus ?? FALLBACK_STATUS
+  const source: Source = dbStatus ? 'db' : jsonStatus ? 'json' : 'builtin'
 
   return {
     status,

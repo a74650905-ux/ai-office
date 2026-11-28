@@ -49,10 +49,14 @@ Firebase Realtime Database(무료 Spark 요금제 · asia-southeast1)를 읽기 
 ```
 office_e6b25c86dd10/
   meta/      { updated_at, version, schema }
-  status/    status.json 과 같은 스키마 (rooms[], agents[])
+  status/    { updated_at, summary, rooms: {방id: {...}}, agents: {에이전트id: {...}} }
   reports/   { pushKey: { agent, name, emoji, kind, text, ts, at } }
   meetings/  { pushKey: { agent, name, emoji, kind, text, ts, at } }
 ```
+
+- `status.agents`·`status.rooms`는 **id를 키로 쓰는 객체**입니다 (`agents/cherry`, `agents/mango`).
+  배열(0,1,2…)로 두면 키가 하나 늘 때 Firebase가 객체로 돌려줘서 순서가 깨지기 때문에 이렇게 바꿨습니다.
+  화면은 객체·배열 둘 다 읽도록 되어 있어 `status.json`(배열) 그대로와도 호환됩니다.
 
 ### AI(망고·어사이드·뮤즈)가 쓰는 REST API
 
