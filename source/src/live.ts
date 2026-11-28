@@ -139,6 +139,7 @@ function validStatus(v: unknown): v is OfficeStatus {
 }
 
 const AGENT_ORDER = ['cherry', 'aside', 'mango', 'hotdeal', 'muse']
+const ROOM_ORDER = ['meeting', 'command', 'lounge']
 
 /**
  * RTDB는 배열을 숫자 키 객체로 돌려줄 수 있고, AI가 `agents/망고` 처럼 키로 쓰면
@@ -164,7 +165,7 @@ function normalizeStatus(raw: unknown): OfficeStatus | null {
   if (!raw || typeof raw !== 'object') return null
   const s = raw as Record<string, unknown>
   const agents = toArray<OfficeStatus['agents'][number]>(s.agents, AGENT_ORDER)
-  const rooms = toArray<OfficeStatus['rooms'][number]>(s.rooms)
+  const rooms = toArray<OfficeStatus['rooms'][number]>(s.rooms, ROOM_ORDER)
   if (!agents || agents.length === 0 || !rooms) return null
   return {
     updated_at: typeof s.updated_at === 'string' ? s.updated_at : new Date().toISOString(),
