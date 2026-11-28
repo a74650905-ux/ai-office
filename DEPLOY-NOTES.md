@@ -1,5 +1,15 @@
 # 승희 AI 오피스 — 배포 기록
 
+## v3 (2026-11-28 저녁) — Firebase 실시간 DB(무료 Spark) 연동
+- 프로젝트 `seunghui-ai-office` · 요금제 **Spark(무료 $0/월)** · 카드 등록 없음
+- 리전 asia-southeast1(싱가포르) · DB URL `https://seunghui-ai-office-default-rtdb.asia-southeast1.firebasedatabase.app`
+- 비밀 경로 `office_e6b25c86dd10` 만 `.read/.write: true`, 루트는 전부 차단
+- 화면: 탭 6개(맵·회의실·**실시간**·대시보드·캘린더·로또), 실시간 탭 = 합동 회의실 발언 + AI 보고 + 안건 + REST 예시
+- 연결: `EventSource`(SSE) → 끊기면 8초 재연결 + 15초 폴링 · 실패 시 `status.json` → `src/fallback.json` 폴백
+- `status.agents`·`status.rooms`는 **id 키 객체**로 저장(배열 인덱스로 두면 키 하나 늘 때 객체가 돼 순서가 깨짐).
+  화면은 객체·배열 모두 받도록 정규화한다(`src/live.ts`).
+- 빌드 시 `source/src/vibe-design/fonts/*.woff2` 4종이 필요하다(저장소에 커밋됨). 없으면 폰트만 404.
+
 ## v2 (2026-11-27 저녁) — 3D 클레이 오피스 · 5인 협업 현황판
 - 영구 주소: https://a74650905-ux.github.io/ai-office/
 - 저장소: https://github.com/a74650905-ux/ai-office (public, main 브랜치 루트 배포)
