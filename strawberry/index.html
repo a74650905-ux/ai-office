@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#f8f4ed" />
+  <link rel="apple-touch-icon" href="./office.png" />
+  <link rel="icon" type="image/png" href="./office.png" />
+  <title>🍓 딸기 & 체리 비서실</title>
+  <style>
+    :root {
+      --bg: #f8f4ed;
+      --card: #ffffff;
+      --text: #2f2723;
+      --muted: #7f736b;
+      --border: #ebe3d6;
+      --shadow: 0 6px 18px rgba(68, 52, 40, 0.06);
+      --green: #388e5c;
+      --green-bg: #e8f5ed;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px 14px 86px;
+    }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .brand { display: flex; align-items: center; gap: 9px; font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
+    .brand-icon {
+      width: 30px; height: 30px; border-radius: 10px;
+      background: linear-gradient(135deg, #ff7b7b, #e85545);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 16px; box-shadow: 0 3px 8px rgba(232, 85, 69, 0.25);
+    }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #fff; border: 1px solid var(--border); color: var(--green);
+      font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+    }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+    .hero-wrap {
+      position: relative; border-radius: 20px; overflow: hidden;
+      box-shadow: var(--shadow); margin-bottom: 12px; background: #eedec9;
+    }
+    .hero-wrap img { width: 100%; display: block; }
+    .speech-bubble {
+      position: absolute; top: 10px; left: 10px; max-width: 72%;
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(6px);
+      border-radius: 14px; padding: 8px 11px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      font-size: 12px; font-weight: 700; color: var(--text);
+    }
+    .speech-who { font-size: 10.5px; color: #d9534f; font-weight: 800; margin-bottom: 2px; }
+    .kpi-bar {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 11px 4px; margin-bottom: 12px; box-shadow: var(--shadow);
+    }
+    .kpi-cell { text-align: center; border-right: 1px solid var(--border); }
+    .kpi-cell:last-child { border-right: none; }
+    .kpi-val { font-size: 15px; font-weight: 800; }
+    .kpi-val.c1 { color: #388e5c; }
+    .kpi-val.c2 { color: #2f2723; }
+    .kpi-val.c3 { color: #d18026; }
+    .kpi-val.c4 { color: #c74b68; }
+    .kpi-lbl { font-size: 10.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+    .cards-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .p-card {
+      border-radius: 18px; padding: 13px 12px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      min-height: 152px; box-shadow: var(--shadow);
+    }
+    .p-card.pink { background: #fbf0f4; border: 1px solid #f1d9e2; }
+    .p-card.blue { background: #eef4fc; border: 1px solid #d5e4f7; }
+    .p-card.green { background: #eef7f1; border: 1px solid #d3eadc; }
+    .p-card.amber { background: #fbf5e8; border: 1px solid #efe1c4; }
+    .p-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 8px; }
+    .p-title { font-size: 13px; font-weight: 800; }
+    .p-chip { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,0.85); white-space: nowrap; }
+    .p-body { font-size: 11.5px; color: #4f4640; line-height: 1.45; margin-bottom: 10px; }
+    .p-btn {
+      border: none; border-radius: 10px; padding: 7px 10px; color: #fff;
+      font-size: 11.5px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; cursor: pointer; width: 100%;
+    }
+    .p-btn.pink { background: #9b4464; }
+    .p-btn.blue { background: #3c6fb6; }
+    .p-btn.green { background: #3d7b5a; }
+    .p-btn.amber { background: #a47729; }
+
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+    .panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 14px; box-shadow: var(--shadow); margin-bottom: 12px;
+    }
+    .panel-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .tl-row {
+      display: flex; align-items: center; gap: 9px; padding: 8px 10px;
+      background: var(--bg); border-radius: 12px; font-size: 12.5px; margin-bottom: 7px;
+    }
+    .tl-row:last-child { margin-bottom: 0; }
+    .tl-time { font-weight: 800; color: #c74b68; min-width: 42px; font-size: 12px; }
+    .tl-tag {
+      margin-left: auto; font-size: 10px; font-weight: 700; padding: 2px 7px;
+      border-radius: 999px; background: #fdebe7; color: #c74b68;
+    }
+    .tl-tag.green { background: var(--green-bg); color: var(--green); }
+    .todo-item {
+      display: flex; align-items: flex-start; gap: 9px; padding: 7px 0;
+      font-size: 13px; border-bottom: 1px dashed var(--border); cursor: pointer;
+    }
+    .todo-item:last-child { border-bottom: none; }
+    .todo-item input { margin-top: 3px; width: 16px; height: 16px; accent-color: #c74b68; }
+    .todo-item.done span { text-decoration: line-through; color: var(--muted); }
+    .timer-box { text-align: center; padding: 8px 0; }
+    .timer-num { font-size: 32px; font-weight: 800; margin-bottom: 8px; }
+    .timer-btns { display: flex; gap: 8px; justify-content: center; }
+    .t-btn {
+      border: none; border-radius: 10px; padding: 8px 16px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; background: #efe7dc; color: var(--text);
+    }
+    .t-btn.primary { background: #c74b68; color: #fff; }
+    .updated-note { text-align: center; font-size: 11px; color: var(--muted); margin-top: 10px; }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 480px; background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(3, 1fr); padding: 7px 10px 10px; z-index: 20;
+    }
+    .nav-btn {
+      border: none; background: transparent; display: flex; flex-direction: column;
+      align-items: center; gap: 2px; font-size: 11px; font-weight: 700;
+      color: var(--muted); padding: 5px 0; border-radius: 12px; cursor: pointer;
+    }
+    .nav-btn.active { background: #eef4fc; color: #2c5aa0; }
+    .nav-ico { font-size: 16px; }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(30, 24, 20, 0.45);
+      display: none; align-items: flex-end; justify-content: center; z-index: 50;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-sheet {
+      background: #fff; width: 100%; max-width: 480px; border-radius: 22px 22px 0 0;
+      padding: 18px 16px 26px; max-height: 75vh; overflow-y: auto;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-title { font-size: 16px; font-weight: 800; }
+    .modal-close {
+      border: none; background: #f2ece3; border-radius: 999px;
+      width: 28px; height: 28px; font-weight: 800; cursor: pointer;
+    }
+    .modal-body { font-size: 13px; color: #433a35; line-height: 1.6; }
+    .modal-body li { margin-left: 16px; margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon">🍓</div>
+      <span>딸기 & 체리 비서실</span>
+    </div>
+    <div class="live-pill"><span class="live-dot"></span><span id="liveLabel">LIVE</span></div>
+  </div>
+
+  <div id="tab-home" class="tab-view active">
+    <div class="hero-wrap">
+      <img src="./office.png" alt="딸기와 체리 비서실" />
+      <div class="speech-bubble">
+        <div class="speech-who">🐶 딸기 & 🍒 체리</div>
+        <div id="speechText">불러오는 중...</div>
+      </div>
+    </div>
+
+    <div class="kpi-bar" id="kpiBar"></div>
+
+    <div class="cards-grid">
+      <div class="p-card pink">
+        <div>
+          <div class="p-head"><span class="p-title">📱 스레드</span><span class="p-chip" id="chip-threads">-</span></div>
+          <div class="p-body" id="desc-threads"></div>
+        </div>
+        <button class="p-btn pink" onclick="openModal('threads')">상세 보기 <span>→</span></button>
+      </div>
+      <div class="p-card blue">
+        <div>
+          <div class="p-head"><span class="p-title">🔎 핫딜 조사</span><span class="p-chip" id="chip-research">-</span></div>
+          <div class="p-body" id="desc-research"></div>
+        </div>
+        <button class="p-btn blue" onclick="openModal('research')">상세 보기 <span>→</span></button>
+      </div>
+      <div class="p-card green">
+        <div>
+          <div class="p-head"><span class="p-title">🍒 체리 협업</span><span class="p-chip" id="chip-cherry">-</span></div>
+          <div class="p-body" id="desc-cherry"></div>
+        </div>
+        <button class="p-btn green" onclick="openModal('cherry')">상세 보기 <span>→</span></button>
+      </div>
+      <div class="p-card amber">
+        <div>
+          <div class="p-head"><span class="p-title">📈 팔로워 추적</span><span class="p-chip" id="chip-bench">-</span></div>
+          <div class="p-body" id="desc-bench"></div>
+        </div>
+        <button class="p-btn amber" onclick="openModal('bench')">상세 보기 <span>→</span></button>
+      </div>
+    </div>
+    <div class="updated-note" id="updatedAt"></div>
+  </div>
+
+  <div id="tab-schedule" class="tab-view">
+    <div class="panel">
+      <div class="panel-title"><span>📅 오늘 타임라인</span></div>
+      <div id="todayList"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title"><span>🗓️ 내일 이후 예정</span></div>
+      <div id="upcomingList"></div>
+    </div>
+  </div>
+
+  <div id="tab-check" class="tab-view">
+    <div class="panel">
+      <div class="panel-title"><span>✅ 오늘 챙길 체크리스트</span></div>
+      <div id="todoList">
+        <label class="todo-item"><input type="checkbox" data-id="c1" /><span>오전·오후 딸기가 올린 핫딜 초안 검수하기</span></label>
+        <label class="todo-item"><input type="checkbox" data-id="c2" /><span>카톡 오픈채팅방 개설 후 바이오 링크(👇) 연결</span></label>
+        <label class="todo-item"><input type="checkbox" data-id="c3" /><span>홈 화면에 바로가기 아이콘 추가하기</span></label>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title"><span>⏱️ 25분 집중 타이머</span></div>
+      <div class="timer-box">
+        <div class="timer-num" id="timer">25:00</div>
+        <div class="timer-btns">
+          <button class="t-btn primary" id="startBtn" onclick="toggleTimer()">시작</button>
+          <button class="t-btn" onclick="resetTimer()">리셋</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('home', this)"><span class="nav-ico">🏠</span><span>홈</span></button>
+    <button class="nav-btn" onclick="switchTab('schedule', this)"><span class="nav-ico">📅</span><span>일정</span></button>
+    <button class="nav-btn" onclick="switchTab('check', this)"><span class="nav-ico">✅</span><span>체크</span></button>
+  </div>
+
+  <div class="modal-bg" id="modalBg" onclick="if(event.target===this) closeModal()">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title" id="modalTitle"></div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    let DATA = null;
+    async function loadStatus() {
+      const res = await fetch('./status.json?t=' + Date.now());
+      DATA = await res.json();
+      document.getElementById('liveLabel').textContent = DATA.live_label;
+      document.getElementById('speechText').textContent = DATA.speech;
+      document.getElementById('updatedAt').textContent = '마지막 업데이트: ' + DATA.updated_at;
+      document.getElementById('kpiBar').innerHTML = DATA.kpis.map(k =>
+        `<div class="kpi-cell"><div class="kpi-val ${k.cls}">${k.value}</div><div class="kpi-lbl">${k.label}</div></div>`
+      ).join('');
+      for (const key of ['threads', 'research', 'cherry', 'bench']) {
+        document.getElementById('chip-' + key).textContent = DATA.cards[key].chip;
+        document.getElementById('desc-' + key).textContent = DATA.cards[key].desc;
+      }
+      const renderRows = rows => rows.map(r =>
+        `<div class="tl-row"><span class="tl-time">${r.time}</span><span>${r.text}</span><span class="tl-tag ${r.green ? 'green' : ''}">${r.tag}</span></div>`
+      ).join('');
+      document.getElementById('todayList').innerHTML = renderRows(DATA.today_timeline);
+      document.getElementById('upcomingList').innerHTML = renderRows(DATA.upcoming_timeline);
+    }
+    loadStatus();
+
+    function switchTab(name, el) {
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+    }
+    function openModal(key) {
+      if (!DATA) return;
+      const c = DATA.cards[key];
+      document.getElementById('modalTitle').textContent = c.title;
+      document.getElementById('modalBody').innerHTML = '<ul>' + c.items.map(i => `<li>${i}</li>`).join('') + '</ul>';
+      document.getElementById('modalBg').classList.add('open');
+    }
+    function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
+
+    let seconds = 25 * 60, interval = null;
+    function renderTimer() {
+      const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+      const s = String(seconds % 60).padStart(2, '0');
+      document.getElementById('timer').textContent = `${m}:${s}`;
+    }
+    function toggleTimer() {
+      const btn = document.getElementById('startBtn');
+      if (interval) { clearInterval(interval); interval = null; btn.textContent = '시작'; }
+      else {
+        btn.textContent = '일시정지';
+        interval = setInterval(() => {
+          if (seconds > 0) { seconds--; renderTimer(); }
+          else { clearInterval(interval); interval = null; btn.textContent = '완료'; }
+        }, 1000);
+      }
+    }
+    function resetTimer() {
+      clearInterval(interval); interval = null; seconds = 25 * 60;
+      document.getElementById('startBtn').textContent = '시작'; renderTimer();
+    }
+    document.querySelectorAll('#todoList input').forEach(cb => {
+      const k = 'sc_v2_' + cb.dataset.id;
+      cb.checked = localStorage.getItem(k) === '1';
+      cb.closest('.todo-item').classList.toggle('done', cb.checked);
+      cb.addEventListener('change', () => {
+        localStorage.setItem(k, cb.checked ? '1' : '0');
+        cb.closest('.todo-item').classList.toggle('done', cb.checked);
+      });
+    });
+  </script>
+</body>
+</html>
